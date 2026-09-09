@@ -1,0 +1,6 @@
+apiVersion: v2
+name: portfolio
+description: Portfolio site - Express API and React SPA in a single container
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
