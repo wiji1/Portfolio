@@ -1,0 +1,25 @@
+# Tells argocd-image-updater to roll the portfolio Application to the newest
+# full-SHA tag that .github/workflows/build.yaml pushes to GHCR.
+#   kubectl --context oracle apply -f deploy/argocd/image-updater.yaml
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: portfolio
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: argocd
+  applicationRefs:
+    - namePattern: portfolio
+      images:
+        - alias: portfolio
+          imageName: ghcr.io/wiji1/portfolio
+          commonUpdateSettings:
+            updateStrategy: newest-build
+            allowTags: "regexp:^[0-9a-f]{40}$"
+            platforms:
+              - linux/arm64
+          manifestTargets:
+            helm:
+              name: image.repository
+              tag: image.tag

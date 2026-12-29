@@ -1,7 +1,9 @@
 replicaCount: 1
 
 image:
-  repository: portfolio
+  # Built by .github/workflows/build.yaml. In the cluster the tag is set by
+  # argocd-image-updater (Application helm parameter image.tag), not here.
+  repository: ghcr.io/wiji1/portfolio
   tag: ""
   pullPolicy: IfNotPresent
 
@@ -54,7 +56,9 @@ database:
   name: PORTFOLIO
   user: wiji
   password: ""
-  existingSecret: ""
+  # Created once by hand in the cluster (keys DB_USER, DB_PASSWORD) so the
+  # password never lives in git or in the Argo CD Application.
+  existingSecret: portfolio-db
 
 env: {}
 

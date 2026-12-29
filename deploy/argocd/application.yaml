@@ -1,0 +1,37 @@
+# Argo CD Application for the portfolio. Applied by hand, once:
+#   kubectl --context oracle apply -f deploy/argocd/application.yaml
+# image.tag is deliberately not set here: argocd-image-updater writes it as a
+# helm parameter on the live Application (write-back method "argocd").
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: portfolio
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/wiji1/Portfolio.git
+    targetRevision: main
+    path: helm/portfolio
+    helm:
+      # Same release name as the original `helm install`, so Argo CD adopts the
+      # existing resources instead of creating duplicates.
+      releaseName: portfolio
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: portfolio
+  revisionHistoryLimit: 5
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
